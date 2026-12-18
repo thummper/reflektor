@@ -6,6 +6,8 @@ import { pageToken } from "./panel";
 export type AgentSettings = {
   // Split the reading and writing of a report between subagents that work at the same time.
   subagents: boolean;
+  // Run ce-code-review on the branch and add its findings to the report as risks.
+  codeReview: boolean;
   // Take screenshots of the changed UI with Playwright while the report is written.
   screenshots: boolean;
   // Publish a branch's report to Reflektor while its pull request is open, once the reader is signed in there.

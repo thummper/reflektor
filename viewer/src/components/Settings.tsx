@@ -81,7 +81,15 @@ const WritingSection = ({ open }: { open: boolean }) => {
   return (
     <section id="settings-writing" className="scroll-mt-20">
       <h2 className={sectionHeading}>Writing reports</h2>
-      <SubagentSwitch settings={settings} change={change} />
+      <div className="space-y-2">
+        <SubagentSwitch settings={settings} change={change} />
+        <SettingSwitch
+          on={settings.codeReview}
+          onChange={(next) => change({ codeReview: next })}
+          title="Code review"
+          hint="Runs ce-code-review and adds its findings as risks. Claude Code with compound-engineering only; slower and costs more tokens."
+        />
+      </div>
     </section>
   );
 };

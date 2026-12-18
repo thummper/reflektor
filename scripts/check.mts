@@ -78,7 +78,7 @@ try {
     fail("the skill text for other agents still has Claude Code's placeholder or front matter, or lost its name or description");
   if (!portable.includes('node "C:/Users/x/.agents/skills/reflektor/scripts/collect.mjs" --repo .')) fail("the skill text for other agents does not spell out the skill's folder in its commands");
   // The steps for subagent mode and for screenshots are files of their own. The placeholder is replaced in SKILL.md only, so it must not be in them.
-  for (const file of ["subagents.md", "screenshots.md"]) if (readFileSync(join(root, "skill", file), "utf8").includes("CLAUDE_SKILL_DIR")) fail(`skill/${file} has Claude Code's placeholder, which nothing replaces in that file`);
+  for (const file of ["subagents.md", "code-review.md", "screenshots.md"]) if (readFileSync(join(root, "skill", file), "utf8").includes("CLAUDE_SKILL_DIR")) fail(`skill/${file} has Claude Code's placeholder, which nothing replaces in that file`);
 
   // Which agent runs reflektor: said outright, read from the shell's variables, from the skills folder a script was
   // started from, or from the agent's own answer, in that order. Every case names its own variables, so the result does
@@ -182,11 +182,13 @@ try {
   writeFileSync(join(edgeRepo, "goose.sql"), "-- +goose Up\nTRUNCATE logs;\n-- +goose Down\nTRUNCATE audit;\n");
   writeFileSync(join(edgeRepo, "0007_init.down.sql"), "DROP TABLE gizmos;\n");
   // Subagent mode turned on in Settings, for this one run: collect has to say so and name the file with the steps.
-  writeFileSync(join(home.REFLEKTOR_HOME, "settings.json"), JSON.stringify({ subagents: true }));
+  writeFileSync(join(home.REFLEKTOR_HOME, "settings.json"), JSON.stringify({ subagents: true, codeReview: true }));
   const edgeOut = run("node", [join(root, "dist/skill/scripts/collect.mjs"), "--repo", edgeRepo, "--no-fetch", "--base", "main", "--out", join(tmp, "edge.json")], home);
   rmSync(join(home.REFLEKTOR_HOME, "settings.json"));
   const told = edgeOut.match(/^Subagent mode: on .* Read (.+subagents\.md) before/m);
   if (!told || !existsSync(told[1])) fail("collect.mts does not tell the agent that subagent mode is on, or the file it names with the steps is not there");
+  const toldReview = edgeOut.match(/^Code review: on .*, base [0-9a-f]{40}\. Read (.+code-review\.md) before/m);
+  if (!toldReview || !existsSync(toldReview[1])) fail("collect.mts does not tell the agent that code review is on, or the file it names with the steps is not there");
   if (!edgeOut.includes("AWS access key [AKIA…(20 characters)]")) fail("collect.mts did not flag or mask a fake AWS key");
   const edgeData = JSON.parse(readFileSync(join(tmp, "edge.json"), "utf8")) as DiffData;
   const expectedSubjects = [
@@ -1204,7 +1206,7 @@ async function reflektorFlow() {
     if (client.forgetLogin(file)) fail("logging out with no login file says it signed out");
 
     // Where to sign in: the variables, then the settings, then Reflektor's own; https only, except on this machine.
-    const settings = { subagents: false, screenshots: false, reflektorAutoPublish: true, reflektorApiUrl: "https://api.example.test/", reflektorAppUrl: "" };
+    const settings = { subagents: false, codeReview: false, screenshots: false, reflektorAutoPublish: true, reflektorApiUrl: "https://api.example.test/", reflektorAppUrl: "" };
     const fromSettings = client.reflektorConfig(settings, {});
     const fromEnv = client.reflektorConfig(settings, { REFLEKTOR_API_URL: stub.url, REFLEKTOR_APP_URL: `${stub.url}/` });
     if (fromSettings.apiUrl !== "https://api.example.test" || fromSettings.appUrl !== "https://reflektor.dev" || fromEnv.apiUrl !== stub.url || fromEnv.appUrl !== stub.url)

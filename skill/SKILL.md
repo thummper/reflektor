@@ -111,6 +111,8 @@ It also prints **Safety checks**: fixed rules that flag likely secrets (key form
 
 When the reader has turned on Subagentic Mode in Settings, it also prints `Subagent mode: on` and the path of a file. Read that file before step 4 and follow it.
 
+When the reader has turned on Code review in Settings, it also prints `Code review: on` and the path of a file. Read that file before step 4 and follow it. With both on, run the code review first.
+
 When the reader has turned on Screenshots in Settings and the change touches UI files, it also prints `Screenshots: on` and the path of a file. Read it and start the screenshots subagent it describes before step 4. It runs in the background; do not wait for it.
 
 Exit code 3 means there are no changes: tell the user and stop.

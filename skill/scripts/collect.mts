@@ -1008,6 +1008,7 @@ if (readSettings().screenshots && uiFiles.length) {
   console.log(`Screenshots: on (turned on in Settings), ${uiFiles.length} changed UI ${uiFiles.length === 1 ? "file" : "files"}. Read ${shellPath(fileURLToPath(new URL("../screenshots.md", import.meta.url)))} and start the screenshots subagent before you read the changes.`);
 }
 if (readSettings().subagents) console.log(`Subagent mode: on (turned on in Settings). Read ${shellPath(fileURLToPath(new URL("../subagents.md", import.meta.url)))} before you read the changes.`);
+if (readSettings().codeReview) console.log(`Code review: on (turned on in Settings), base ${from}. Read ${shellPath(fileURLToPath(new URL("../code-review.md", import.meta.url)))} before you read the changes.`);
 console.log("");
 console.log(`Read the changes with: git diff ${from} ${to} -- <path>   (includes uncommitted and untracked files)`);
 console.log("Files (status, lines, target from config, flags):");
